@@ -17,7 +17,6 @@
 # 作者: 刘正鹏 (Liu Zhengpeng)
 # 版本: v1.0
 # 创建日期: 2025-09-30
-# 最后更新: 2025-XX-XX
 # 适用软件: ABAQUS 2023
 # Python版本: 2.7 (ABAQUS内置)
 # 技术交流: GitHub/CSDN/知乎 @小盆i
@@ -253,8 +252,8 @@ def applyPeriodicConstraints(model, instanceName, node_pairs, pair_type, constra
         # node1 是从节点 (slave), node2 是主节点 (master)
 
         # --- 检查从节点是否已经被之前的约束处理过 (例如角点) ---
-        if node1.label in constrained_nodes_set:
-            continue  # 跳过此节点对，避免重复约束
+        if node1.label in constrained_nodes_set or node2.label in constrained_nodes_set:
+            continue  # 避免重复约束
 
         # --- 如果从节点未被约束，则创建临时节点集并施加约束 ---
         set1_name = 'set_Node-%s-%d' % (tag1, i + 1)
@@ -276,6 +275,7 @@ def applyPeriodicConstraints(model, instanceName, node_pairs, pair_type, constra
 
         # --- 将处理过的从节点标签添加到集合中 ---
         constrained_nodes_set.add(node1.label)
+        constrained_nodes_set.add(node2.label)
         nodes_constrained_in_this_call += 1
 
     print("    Applied %s constraints to %d new slave nodes." % (pair_type, nodes_constrained_in_this_call))
